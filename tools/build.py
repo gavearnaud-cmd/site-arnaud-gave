@@ -49,5 +49,16 @@ data = {
 js = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
 t = open(tpl, encoding='utf-8').read()
 assert t.count('__SITE_DATA__') == 1, 'modèle inattendu'
+# Ajustements propres au site public (le modèle du portail reste inchangé).
+# Décryptages plus compacts sur la page principale : vignette à gauche, titre plus petit, chapô sur 3 lignes.
+CSS = ('<style id="site-overrides">'
+       '#decryptages .une{flex-basis:360px;padding:20px;display:grid;grid-template-columns:180px 1fr;column-gap:20px;row-gap:6px;align-content:start}'
+       '#decryptages .une:not(:has(.img)){display:flex}'
+       '#decryptages .une .img{grid-row:1/span 4;margin:0;aspect-ratio:4/3;align-self:start}'
+       '#decryptages .une b{font-size:19px}'
+       '#decryptages .une>span:not(.k):not(.img){font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}'
+       '@media(max-width:560px){#decryptages .une{grid-template-columns:1fr}#decryptages .une .img{grid-row:auto;aspect-ratio:16/9}}'
+       '</style>')
+t = t.replace('</head>', CSS + '</head>', 1) if '</head>' in t else CSS + t
 open(out, 'w', encoding='utf-8').write(t.replace('__SITE_DATA__', js))
 print(f"{len(data['actu'])} actu, {len(data['articles'])} décryptages, {len(data['dossiers'])} dossiers, {len(data['agenda'])} agenda")
