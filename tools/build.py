@@ -31,7 +31,7 @@ words = lambda t: len(str(t or '').split())
 pub = sorted([x for x in site if x.get('statut') == 'Publié'], key=lambda x: x.get('date') or '', reverse=True)
 data = {
  'generated': datetime.datetime.now(datetime.timezone.utc).isoformat(),
- 'profil': {k: W.get(k, '') for k in ['nom', 'accroche', 'intro', 'photo', 'mandat', 'mandatCourt', 'groupe', 'sujets', 'qui', 'email', 'groupeEmail']}
+ 'profil': {k: W.get(k, '') for k in ['nom', 'accroche', 'intro', 'photo', 'mandat', 'mandatCourt', 'groupe', 'sujets', 'qui', 'election', 'email', 'groupeEmail']}
            | {'x': handle(W.get('x')), 'instagram': handle(W.get('instagram')), 'linkedin': https(W.get('linkedin'))},
  'formEndpoint': https((W.get('formEndpoint') or '').strip()), 'instaEmbed': W.get('instaEmbed') or '', 'xEmbed': W.get('xEmbed') or '',
  'actu': [{'id': x['id'], 'type': x['type'], 'date': x.get('date', ''), 'titre': x.get('titre', ''), 'resume': x.get('resume', ''), 'href': x.get('lien', '')} for x in pub],
