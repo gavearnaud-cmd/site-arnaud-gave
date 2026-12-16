@@ -60,5 +60,11 @@ CSS = ('<style id="site-overrides">'
        '@media(max-width:560px){#decryptages .une{grid-template-columns:1fr}#decryptages .une .img{grid-row:auto;aspect-ratio:16/9}}'
        '</style>')
 t = t.replace('</head>', CSS + '</head>', 1) if '</head>' in t else CSS + t
+# Menu sans « Accueil » : c'est le clic sur le nom, en haut, qui ramène au début de la page.
+old = "['accueil','Accueil','home',1],"
+if t.count(old) == 1:
+    t = t.replace(old, '')
+else:
+    print('Attention : « Accueil » non retiré du menu (modèle modifié)')
 open(out, 'w', encoding='utf-8').write(t.replace('__SITE_DATA__', js))
 print(f"{len(data['actu'])} actu, {len(data['articles'])} décryptages, {len(data['dossiers'])} dossiers, {len(data['agenda'])} agenda")
