@@ -38,7 +38,7 @@ data = {
  'interventions': {x['id']: {'titre': x.get('titre', ''), 'objet': x.get('objet', ''), 'video': x.get('video', ''), 'texte': x.get('texte', ''), 'zone': x.get('zone', '')} for x in pub if x['type'] == 'Intervention'},
  'articles': [{'id': a['id'], 'titre': a.get('titre', ''), 'rubrique': a.get('rubrique', ''), 'chapo': a.get('chapo', ''), 'corps': a.get('corps', ''), 'image': a.get('image', ''), 'imageAlt': a.get('imageAlt', ''), 'date': a.get('date', ''), 'une': bool(a.get('une')), 'minutes': max(1, round(words(a.get('corps')) / 200))}
               for a in sorted([a for a in arts if a.get('statut') == 'Publié'], key=lambda a: a.get('date') or '', reverse=True)],
- 'dossiers': [{'titre': d['titre'], 'zone': zone(d.get('quartiers')), 'quartiers': d.get('quartiers') or SQ, 'statut': d.get('statut', ''), 'texte': d.get('texte', ''), 'etape': d.get('etape', '')}
+ 'dossiers': [{'titre': d['titre'], 'zone': zone(d.get('quartiers')), 'quartiers': d.get('quartiers') or SQ, 'statut': d.get('statut', ''), 'texte': d.get('texte', ''), 'etape': d.get('etape', ''), 'id': d.get('id', ''), 'desc': d.get('desc', ''), 'liens': d.get('liens') or [], 'etapes': d.get('etapes', '')}
               for d in sorted([d for d in sdos if d.get('visible') is not False], key=lambda d: d.get('ordre', 99))],
  'agenda': [{'titre': e['titre'], 'date': e['date'], 'heure': e.get('heure', ''), 'lieu': e.get('lieu', ''), 'type': e.get('type', '')}
             for e in sorted([e for e in ev if e.get('date', '') >= today], key=lambda e: e['date'] + e.get('heure', ''))],
