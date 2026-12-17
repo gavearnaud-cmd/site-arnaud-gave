@@ -19,7 +19,32 @@ def load(path):
         out.append(o.get('data', o))
     return out
 
+import os
+safe = lambda i: re.sub(r'[^A-Za-z0-9_-]', '', str(i or ''))
+def pdf_ids(site, sdos):
+    ids = [safe((x.get('pdf') or {}).get('id')) for x in site if x.get('statut') == 'Publié']
+    for d in sdos:
+        if d.get('visible') is not False:
+            ids += [safe(m) for m in re.findall(r'pdf:([A-Za-z0-9_-]+)', d.get('etapes') or '')]
+    return sorted(set(i for i in ids if i))
+if sys.argv[1] == '--pdfs':
+    # Usage : build.py --pdfs SITE SDOS DEPOT -> identifiants des PDF à télécharger dans DEPOT/docs/
+    s_, d_, repo = load(sys.argv[2]), load(sys.argv[3]), sys.argv[4]
+    for i in pdf_ids(s_, d_):
+        if not os.path.exists(os.path.join(repo, 'docs', i + '.pdf')):
+            print(i)
+    sys.exit(0)
 tpl, f_site, f_sdos, f_ev, f_art, f_w, out = sys.argv[1:8]
+DOCS = os.path.join(os.path.dirname(os.path.abspath(out)), 'docs')
+def pdfhref(i):
+    i = safe(i)
+    if i and os.path.exists(os.path.join(DOCS, i + '.pdf')):
+        return 'docs/' + i + '.pdf'
+    if i:
+        print('PDF absent du dépôt, lien non affiché :', i)
+    return ''
+def etapes(t):
+    return re.sub(r'pdf:([A-Za-z0-9_-]+)', lambda m: pdfhref(m.group(1)), t or '')
 site, sdos, ev, arts, W = load(f_site), load(f_sdos), load(f_ev), load(f_art), (load(f_w) or [{}])[0]
 SQ = ['Guillotière', 'Jean Macé', 'Gerland']
 today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))).date().isoformat()
@@ -34,11 +59,11 @@ data = {
  'profil': {k: W.get(k, '') for k in ['nom', 'accroche', 'intro', 'photo', 'mandat', 'mandatCourt', 'groupe', 'sujets', 'qui', 'election', 'email', 'groupeEmail']}
            | {'x': handle(W.get('x')), 'instagram': handle(W.get('instagram')), 'linkedin': https(W.get('linkedin'))},
  'formEndpoint': https((W.get('formEndpoint') or '').strip()), 'instaEmbed': W.get('instaEmbed') or '', 'xEmbed': W.get('xEmbed') or '',
- 'actu': [{'id': x['id'], 'type': x['type'], 'date': x.get('date', ''), 'titre': x.get('titre', ''), 'resume': x.get('resume', ''), 'href': x.get('lien', '')} for x in pub],
+ 'actu': [{'id': x['id'], 'type': x['type'], 'date': x.get('date', ''), 'titre': x.get('titre', ''), 'resume': x.get('resume', ''), 'href': x.get('lien') or pdfhref((x.get('pdf') or {}).get('id'))} for x in pub],
  'interventions': {x['id']: {'titre': x.get('titre', ''), 'objet': x.get('objet', ''), 'video': x.get('video', ''), 'texte': x.get('texte', ''), 'zone': x.get('zone', '')} for x in pub if x['type'] == 'Intervention'},
  'articles': [{'id': a['id'], 'titre': a.get('titre', ''), 'rubrique': a.get('rubrique', ''), 'chapo': a.get('chapo', ''), 'corps': a.get('corps', ''), 'image': a.get('image', ''), 'imageAlt': a.get('imageAlt', ''), 'date': a.get('date', ''), 'une': bool(a.get('une')), 'minutes': max(1, round(words(a.get('corps')) / 200))}
               for a in sorted([a for a in arts if a.get('statut') == 'Publié'], key=lambda a: a.get('date') or '', reverse=True)],
- 'dossiers': [{'titre': d['titre'], 'zone': zone(d.get('quartiers')), 'quartiers': d.get('quartiers') or SQ, 'statut': d.get('statut', ''), 'texte': d.get('texte', ''), 'etape': d.get('etape', ''), 'id': d.get('id', ''), 'desc': d.get('desc', ''), 'liens': d.get('liens') or [], 'etapes': d.get('etapes', '')}
+ 'dossiers': [{'titre': d['titre'], 'zone': zone(d.get('quartiers')), 'quartiers': d.get('quartiers') or SQ, 'statut': d.get('statut', ''), 'texte': d.get('texte', ''), 'etape': d.get('etape', ''), 'id': d.get('id', ''), 'desc': d.get('desc', ''), 'liens': d.get('liens') or [], 'etapes': etapes(d.get('etapes'))}
               for d in sorted([d for d in sdos if d.get('visible') is not False], key=lambda d: d.get('ordre', 99))],
  'agenda': [{'titre': e['titre'], 'date': e['date'], 'heure': e.get('heure', ''), 'lieu': e.get('lieu', ''), 'type': e.get('type', '')}
             for e in sorted([e for e in ev if e.get('date', '') >= today], key=lambda e: e['date'] + e.get('heure', ''))],
